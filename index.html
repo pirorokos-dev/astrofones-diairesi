@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1033">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Αστρόφωνες">
+<title>Αστρόφωνες: Διαίρεση</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: παιχνιδιάρικη, ενθαρρυντική, σαν συναυλία για παιδιά 8 ετών
+   IDEA: μια περιοδεία συναυλιών — κάθε στάση ένα στάδιο της διαίρεσης, κάθε σωστή απάντηση μια νότα που διώχνει τον Γκρινιάρη
+   PICTURE: τρεις πρωτότυπες τραγουδίστριες (Ίρις, Λέα, Μάγια) με μικρόφωνα απέναντι σε χαριτωμένους δαιμονάκους-μουτζούρες
+   COLOUR and TYPE: νυχτερινή σκηνή #1a1033, φούξια #ff3d8b, χρυσό #ffc93c, τιρκουάζ #2de2c6 · Comfortaa για τίτλους, Commissioner για κείμενο
+   LAYOUT: μία στήλη για κινητό, κάρτες περιοδείας σε πλέγμα σε μεγάλες οθόνες, πληκτρολόγιο αριθμών στο κάτω μέρος */
+:root{color-scheme:dark;--bg:#1a1033;--bg2:#251548;--card:#2d1a57;--ink:#fff7fb;--mut:#cbb9ef;--pink:#ff3d8b;--gold:#ffc93c;--teal:#2de2c6;--vio:#8a6cff;--paper:#fff7fb;--dark:#1a1033}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Commissioner,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+ background-image:radial-gradient(ellipse 60% 40% at 15% 0%,rgba(255,61,139,.28),transparent 70%),radial-gradient(ellipse 60% 40% at 85% 0%,rgba(45,226,198,.22),transparent 70%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,.disp,.eq,.long,.pad button,.ch{font-family:Comfortaa,Commissioner,sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:rgba(26,16,51,.88);backdrop-filter:blur(8px)}
+.brand{font:700 18px Comfortaa,sans-serif;display:flex;align-items:center;gap:8px;margin-right:auto;min-height:44px}
+.brand svg{width:28px;height:28px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;background:var(--card);font-weight:800}
+.pill svg{width:18px;height:18px;fill:var(--gold)}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:20px}
+main{max-width:1100px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.scr[hidden]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:99px;background:var(--pink);color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 0 #b0145a;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b0145a}
+.btn.alt{background:var(--teal);color:var(--dark);box-shadow:0 5px 0 #13917f}
+.btn.ghost{background:var(--card);box-shadow:0 5px 0 #150a2c}
+.btn.sm{min-height:44px;font-size:16px;padding:0 18px}
+.btn:disabled{opacity:.55;cursor:default}
+/* home */
+.hero{display:grid;gap:18px;align-items:center;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.stage{position:relative;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:linear-gradient(#2a1658,#1a1033 70%);box-shadow:inset 0 -60px 0 #3b1f73}
+.stage .spot{position:absolute;top:-10%;width:45%;height:120%;background:linear-gradient(rgba(255,255,255,.22),transparent 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);mix-blend-mode:screen}
+.stage .trio{position:absolute;inset:auto 4% 6% 4%;display:flex;justify-content:center;align-items:flex-end}
+.stage .trio svg{width:33%;height:auto;margin:0 -2%}
+.stage .trio svg:nth-child(2){width:37%}
+.stage .foes{position:absolute;top:8%;right:5%;width:18%;opacity:.9;animation:bob 3s ease-in-out infinite}
+.stage .foes.l{left:5%;right:auto;width:13%;top:14%;animation-delay:-1.4s}
+h1{font-size:clamp(36px,6vw,54px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h1 small{display:block;font-size:.45em;color:var(--gold);margin-top:8px}
+.lead{color:var(--mut);max-width:60ch;margin:0 0 18px}
+.namef{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.namef input{flex:1 1 180px;min-height:52px;border-radius:16px;border:2px solid var(--vio);background:var(--bg2);color:var(--ink);font:inherit;font-size:18px;padding:0 16px}
+.shield{margin-top:20px;background:var(--card);border-radius:20px;padding:14px 16px}
+.meter{height:16px;border-radius:99px;background:#150a2c;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold),var(--pink));border-radius:99px;transition:width .8s}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* map */
+h2{font-size:clamp(28px,4.5vw,38px);line-height:1.1;margin:8px 0 4px}
+.tour{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:16px}
+.stop{position:relative;background:var(--card);border-radius:24px;padding:16px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;border:2px solid transparent}
+.stop.boss{border-color:var(--pink);background:linear-gradient(135deg,#3a1650,#2d1a57)}
+.stop .av{grid-row:span 2;width:72px;height:72px;border-radius:20px;background:var(--bg2);display:grid;place-items:center;overflow:hidden}
+.stop .av svg{width:70px;height:auto;margin-top:16px}
+.stop.boss .av svg{margin-top:0;width:60px}
+.stop .n{font-size:13px;color:var(--gold);font-weight:800}
+.stop h3{margin:0;font-size:20px;line-height:1.15}
+.stop .sb{color:var(--mut);font-size:15px;grid-column:2}
+.lv{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.lv button{min-height:64px;border-radius:16px;background:var(--bg2);display:grid;place-items:center;font-weight:800;font-size:14px;padding:6px 2px;line-height:1.2}
+.lv button:disabled{opacity:.4;cursor:default}
+.lv .ss{display:flex;gap:1px}
+.lv .ss svg{width:16px;height:16px;fill:#4a3678}
+.lv .ss svg.on{fill:var(--gold)}
+.lrn{grid-column:1/-1;justify-self:start;color:var(--teal);font-weight:800;min-height:40px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.lock{position:absolute;inset:0;border-radius:22px;background:rgba(21,10,44,.78);display:grid;place-items:center;text-align:center;padding:20px;color:var(--mut);font-size:15px}
+.lock b{display:block;font-size:30px;color:var(--ink)}
+/* learn */
+.lcard{max-width:720px;margin:0 auto;background:var(--paper);color:var(--dark);border-radius:28px;padding:22px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}
+.lcard .who svg{width:110px;height:auto}
+.lcard h2{color:var(--dark);margin-top:0}
+.lcard p{margin:.5em 0}
+.lcard .ex{background:#f1e7ff;border-radius:16px;padding:12px;margin:10px 0;font-family:Comfortaa,sans-serif;font-weight:700;font-size:19px}
+.lcard .ex .tk{fill:#e6a800}
+.lcard b{color:#c21064}
+/* play */
+.play{max-width:600px;margin:0 auto}
+.ptop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ptop .t{flex:1;font-size:14px;color:var(--mut);font-weight:600}
+.ptop .t b{color:var(--ink)}
+.pbar{height:10px;border-radius:99px;background:#150a2c;overflow:hidden;margin-bottom:8px}
+.pbar i{display:block;height:100%;width:0;background:var(--teal);transition:width .4s}
+.arena{position:relative;height:132px;border-radius:24px;background:linear-gradient(#2a1658,#22124a);box-shadow:inset 0 -26px 0 #3b1f73;display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px 6px;overflow:hidden}
+.arena .hero-c svg{width:86px;height:auto;display:block}
+.arena .foe-c{display:grid;justify-items:center;gap:4px}
+.arena .foe-c svg{width:92px;height:auto;display:block}
+.hp{width:96px;height:10px;border-radius:99px;background:#150a2c;overflow:hidden;border:2px solid #150a2c}
+.hp i{display:block;height:100%;width:100%;background:var(--pink);transition:width .5s}
+.combo{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-weight:800;color:var(--gold);font-size:15px}
+.note{position:absolute;left:90px;bottom:70px;font-size:30px;color:var(--gold);animation:fly .6s ease-in forwards;text-shadow:0 0 12px var(--gold)}
+@keyframes fly{to{left:calc(100% - 90px);bottom:60px;transform:rotate(30deg) scale(1.4);opacity:.3}}
+.hit{animation:hit .4s}
+@keyframes hit{25%{transform:translateX(8px) rotate(6deg);filter:brightness(2)}75%{transform:translateX(-6px)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.bubble{background:var(--paper);color:var(--dark);border-radius:22px;padding:14px 16px;margin:12px 0 10px;font-size:19px;line-height:1.4;position:relative}
+.bubble::before{content:"";position:absolute;top:-10px;left:44px;border:10px solid transparent;border-top:0;border-bottom-color:var(--paper)}
+.bubble b{color:#c21064}
+.eq{margin-top:8px;font-weight:700;font-size:26px;color:var(--dark);letter-spacing:.02em}
+.eq .hl{background:var(--gold);border-radius:10px;padding:0 8px}
+.step{margin-top:10px;padding:10px 12px;border-radius:14px;background:#e3fbf6;font-weight:700;font-size:18px}
+#vis{background:var(--bg2);border-radius:22px;padding:12px;margin-bottom:10px;display:grid;gap:10px;justify-items:center}
+#vis[hidden]{display:none}
+.tk{width:26px;height:26px;fill:var(--gold);flex:none;filter:drop-shadow(0 0 4px rgba(255,201,60,.5))}
+.pile{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:30px}
+.bags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.bag{min-width:74px;min-height:74px;border:2px dashed var(--teal);border-radius:16px;padding:6px;display:grid;align-content:space-between;justify-items:center;gap:4px;flex:0 1 92px}
+.bag .bt{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.bag .bt .tk{width:18px;height:18px}
+.bag span{font-size:12px;color:var(--mut);font-weight:700}
+.grp{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;border:2px solid var(--teal);background:rgba(45,226,198,.12)}
+.grp.c1{border-color:var(--pink);background:rgba(255,61,139,.14)}.grp.c2{border-color:var(--vio);background:rgba(138,108,255,.16)}.grp.c3{border-color:#ffffff;background:rgba(255,255,255,.1)}
+.arr{display:grid;grid-template-columns:repeat(var(--c),auto);gap:4px}
+.arr .tk{width:22px;height:22px}
+.long{display:grid;grid-template-columns:24px 36px 36px auto;grid-auto-rows:44px;font-size:30px;font-weight:700;align-items:center}
+.lc{text-align:center;height:100%;display:grid;place-items:center}
+.lc.dv{border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);padding:0 14px;justify-items:start}
+.lc.qt{border-left:3px solid var(--ink);padding:0 14px;color:var(--gold);justify-items:start}
+.lc.ul{border-bottom:2px solid var(--mut)}
+.lc.bd,.lc.down{color:var(--teal)}
+.lc.down{animation:bob .8s ease-in-out infinite}
+.lc.fin{color:var(--pink)}
+.qm{color:var(--pink);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.disp1,.disp2{display:grid;gap:8px;margin-bottom:8px}
+.disp2{grid-template-columns:1fr 1fr}
+.dsp{min-height:64px;border-radius:18px;background:var(--bg2);border:3px solid #3e2a70;display:grid;place-items:center;padding:4px}
+.dsp.on{border-color:var(--gold)}
+.dsp small{font-size:13px;color:var(--mut);font-family:Commissioner,sans-serif}
+.dsp b{font-size:30px;min-height:38px;line-height:38px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:58px;border-radius:18px;background:var(--card);font-size:28px;font-weight:700;box-shadow:0 4px 0 #150a2c}
+.pad button:active{transform:translateY(2px);box-shadow:0 2px 0 #150a2c}
+.pad .ok{background:var(--teal);color:var(--dark);box-shadow:0 4px 0 #13917f}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch{min-height:64px;border-radius:18px;background:var(--card);font-size:21px;font-weight:700;padding:8px;box-shadow:0 4px 0 #150a2c}
+.ch.good{background:var(--teal);color:var(--dark)}
+.ch.bad{background:#5a1838;opacity:.7}
+.fb{min-height:0;margin-top:10px;border-radius:18px;padding:0 14px;font-size:17px}
+.fb.good,.fb.bad{padding:12px 14px}
+.fb.good{background:rgba(45,226,198,.15);border:2px solid var(--teal)}
+.fb.bad{background:rgba(255,61,139,.13);border:2px solid var(--pink)}
+.fb strong{display:block;font-size:19px}
+.fb .btn{margin-top:10px}
+/* done */
+.done{max-width:560px;margin:0 auto;text-align:center;display:grid;justify-items:center;gap:8px}
+.done .big{width:150px;animation:bob 2.4s ease-in-out infinite}
+.done .st{display:flex;gap:6px}
+.done .st svg{width:56px;height:56px;fill:#4a3678}
+.done .st svg.on{fill:var(--gold);animation:pop .5s backwards}
+.done .st svg.on:nth-child(2){animation-delay:.25s}.done .st svg.on:nth-child(3){animation-delay:.5s}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+/* info */
+.info{max-width:820px;margin:0 auto}
+.info table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.info th,.info td{text-align:left;padding:10px 8px;border-bottom:1px solid #3e2a70;vertical-align:top}
+.info th{color:var(--gold)}
+.info section{background:var(--card);border-radius:22px;padding:16px 18px;margin:14px 0}
+.info h3{margin:0 0 6px}
+.info p,.info li{color:var(--mut)}
+.modal{position:fixed;inset:0;background:rgba(10,5,25,.7);display:grid;place-items:center;z-index:20;padding:20px}
+.modal[hidden]{display:none}
+.modal>div{background:var(--paper);color:var(--dark);border-radius:24px;padding:22px;max-width:380px;text-align:center}
+.conf{position:fixed;top:-30px;width:18px;height:18px;fill:var(--gold);z-index:30;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.stage{order:-1;aspect-ratio:16/10}}
+@media(max-width:600px){.lcard{grid-template-columns:minmax(0,1fr)}.lcard .who svg{width:80px}.brand span{display:none}
+ .info table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #3e2a70}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--gold);font-weight:800}}
+@media(max-height:700px){.arena{height:108px}.arena .hero-c svg{width:70px}.arena .foe-c svg{width:74px}.pad button{min-height:50px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="st" viewBox="0 0 24 24"><path d="M12 1.8l3 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.2 3.4 1.4-6.8L2.1 8.9 9 8.1z"/></symbol></defs></svg>
+
+<header class="top">
+ <button class="brand" id="toHome" aria-label="Αρχική"><svg viewBox="0 0 24 24"><use href="#st" fill="#ffc93c"/></svg><span>Αστρόφωνες</span></button>
+ <span class="pill" title="Αστέρια"><svg viewBox="0 0 24 24"><use href="#st"/></svg><span id="tot">0</span></span>
+ <button class="ib" id="snd" aria-label="Ήχος">♪</button>
+ <button class="ib" id="toInfo" aria-label="Για γονείς και εκπαιδευτικούς">?</button>
+</header>
+
+<main>
+<section class="scr" id="home">
+ <div class="hero">
+  <div>
+   <h1>Αστρόφωνες <small>Η μεγάλη περιοδεία της διαίρεσης</small></h1>
+   <p class="lead">Η Ίρις, η Λέα και η Μάγια τραγουδούν για να κρατούν αναμμένη τη Φωτεινή Ασπίδα. Οι Γκρινιάρηδες, μικρά δαιμονάκια από μουτζούρα, θέλουν να τη σβήσουν! Κάθε σωστή διαίρεση γίνεται νότα που τους διώχνει.</p>
+   <form class="namef" id="nameF"><input id="nameI" maxlength="20" placeholder="Γράψε το όνομά σου" aria-label="Το όνομά σου" autocomplete="off"><button class="btn alt sm">Αποθήκευση</button></form>
+   <p id="hello" class="lead" hidden></p>
+   <div class="row"><button class="btn" id="go">Ξεκινάμε!</button><button class="btn ghost sm" id="inst" hidden>Εγκατάσταση</button></div>
+   <div class="shield"><b>Φωτεινή Ασπίδα</b> · <span id="shT"></span><div class="meter"><i id="shM"></i></div></div>
+  </div>
+  <div class="stage" aria-hidden="true"><div class="spot" style="left:5%"></div><div class="spot" style="left:50%"></div><div class="foes l" id="hf1"></div><div class="foes" id="hf2"></div><div class="trio" id="trio"></div></div>
+ </div>
+</section>
+
+<section class="scr" id="map" hidden>
+ <h2>Η περιοδεία</h2>
+ <p class="lead">Κάθε στάση έχει 3 επίπεδα. Με ένα αστέρι στο Επίπεδο 1 ανοίγει η επόμενη στάση.</p>
+ <div class="tour" id="tour"></div>
+</section>
+
+<section class="scr" id="learn" hidden><div class="lcard" id="lcard"></div></section>
+
+<section class="scr" id="play" hidden>
+ <div class="play">
+  <div class="ptop"><button class="ib" id="quit" aria-label="Έξοδος">✕</button><div class="t" id="qn"></div></div>
+  <div class="pbar"><i id="pb"></i></div>
+  <div class="arena" id="arena"><div class="hero-c" id="aH"></div><div class="combo" id="combo"></div><div class="foe-c"><div class="hp"><i id="hp"></i></div><div id="aF"></div></div></div>
+  <div class="bubble" id="qt"></div>
+  <div id="vis"></div>
+  <div id="ans"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="scr" id="done" hidden><div class="done" id="doneB"></div></section>
+
+<section class="scr" id="info" hidden>
+ <div class="info">
+  <h2>Για γονείς και εκπαιδευτικούς</h2>
+  <p class="lead">Η εφαρμογή ακολουθεί τη διδακτική πορεία της διαίρεσης στη Γ΄ Δημοτικού: από τη μοιρασιά με αντικείμενα μέχρι την κάθετη διαίρεση και τα προβλήματα. Κάθε στάση ξεκινά με σύντομο μάθημα· κάθε λάθος δίνει πρώτα βοήθεια και μετά τη λύση με επαλήθευση.</p>
+  <table class="stack"><thead><tr><th>Στάση</th><th>Τι μαθαίνει το παιδί</th><th>Επίπεδα</th></tr></thead><tbody id="curr"></tbody></table>
+  <section><h3>Εγκατάσταση στο κινητό</h3>
+   <ul><li><b>Android (Chrome):</b> άνοιξε τη σελίδα, πάτα «Εγκατάσταση» στην αρχική ή μενού ⋮ → «Εγκατάσταση εφαρμογής».</li>
+   <li><b>iPhone/iPad (Safari):</b> κουμπί Κοινής χρήσης → «Προσθήκη στην οθόνη Αφετηρίας».</li>
+   <li>Μετά την πρώτη φόρτωση παίζει και χωρίς σύνδεση.</li></ul></section>
+  <section><h3>Οι ήρωες</h3><p>Η Ίρις, η Λέα, η Μάγια και οι Γκρινιάρηδες είναι πρωτότυποι χαρακτήρες της εφαρμογής, εμπνευσμένοι από το ύφος των k-pop συναυλιών και των ιστοριών με κυνηγούς δαιμόνων.</p></section>
+  <section><h3>Πρόοδος</h3><p>Η πρόοδος αποθηκεύεται μόνο σε αυτή τη συσκευή.</p><button class="btn ghost sm" id="reset">Μηδενισμός προόδου</button></section>
+ </div>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden><div><p id="mT"></p><div class="row" style="justify-content:center"><button class="btn ghost sm" id="mNo">Όχι</button><button class="btn sm" id="mYes">Ναι</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAR='<svg viewBox="0 0 24 24"><use href="#st"/></svg>';
+
+let S={name:'',prog:{},seen:{},sound:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('astrofones-div')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('astrofones-div',JSON.stringify(S))}catch(e){}};
+
+/* ---------- characters (original designs) ---------- */
+const CH={
+ iris:{n:'Ίρις',hair:'#2de2c6',skin:'#f6d3b3',out:'#ff3d8b',st:'bob'},
+ lea:{n:'Λέα',hair:'#ffc93c',skin:'#e3ae84',out:'#8a6cff',st:'pony'},
+ maya:{n:'Μάγια',hair:'#ff6fae',skin:'#a86d4b',out:'#2de2c6',st:'curl'}
+};
+function idol(id){
+ const c=CH[id];let back='',front='',acc='';
+ if(c.st=='bob'){back=`<path d="M27 64Q25 26 60 26Q95 26 93 64L94 92Q82 98 76 88H44Q38 98 26 92Z" fill="${c.hair}"/>`;
+  front=`<path d="M30 60Q31 31 60 31Q89 31 90 60Q80 52 72 40Q62 54 30 60Z" fill="${c.hair}"/>`;
+  acc=`<g transform="translate(74 32) scale(.62)"><use href="#st" width="24" height="24" fill="#ffc93c"/></g>`}
+ if(c.st=='pony'){back=`<path d="M78 36Q110 22 107 60Q106 90 88 106Q96 74 80 54Z" fill="${c.hair}"/><circle cx="60" cy="60" r="31" fill="${c.hair}"/>`;
+  front=`<path d="M29 63Q27 29 60 29Q93 29 91 63Q86 45 62 44Q40 44 29 63Z" fill="${c.hair}"/>`;
+  acc=`<circle cx="84" cy="38" r="5" fill="#ff3d8b"/>`}
+ if(c.st=='curl'){back=[[33,46,14],[87,46,14],[30,70,13],[90,70,13],[30,90,11],[90,90,11],[42,30,13],[78,30,13],[60,24,14]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c.hair}"/>`).join('');
+  front=[[42,40,10],[56,35,11],[70,36,10],[81,44,8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c.hair}"/>`).join('');
+  acc=`<path d="M34 46Q60 22 86 46" stroke="#ffc93c" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+ return `<svg viewBox="0 0 120 160" role="img" aria-label="${c.n}"><ellipse cx="60" cy="155" rx="34" ry="5" fill="rgba(0,0,0,.3)"/>${back}
+ <path d="M32 152Q30 104 60 98Q90 104 88 152Z" fill="${c.out}"/><path d="M60 102V152" stroke="rgba(255,255,255,.4)" stroke-width="3"/><path d="M50 100L60 112L70 100" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+ <rect x="54" y="86" width="12" height="14" fill="${c.skin}"/><circle cx="60" cy="62" r="29" fill="${c.skin}"/>
+ <ellipse cx="50" cy="67" rx="4.2" ry="5.4" fill="#2a1640"/><ellipse cx="70" cy="67" rx="4.2" ry="5.4" fill="#2a1640"/><circle cx="51.6" cy="65" r="1.6" fill="#fff"/><circle cx="71.6" cy="65" r="1.6" fill="#fff"/>
+ <ellipse cx="43" cy="76" rx="5" ry="3" fill="#ff7fae" opacity=".6"/><ellipse cx="77" cy="76" rx="5" ry="3" fill="#ff7fae" opacity=".6"/>
+ <path d="M54 78Q60 84 66 78" stroke="#2a1640" stroke-width="2.6" fill="none" stroke-linecap="round"/>${front}${acc}
+ <path d="M84 116Q102 120 97 100" stroke="${c.out}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="97" cy="98" r="5.5" fill="${c.skin}"/>
+ <rect x="94" y="80" width="6" height="18" rx="3" fill="#e8e0f5"/><circle cx="97" cy="77" r="7" fill="#ffc93c"/><path d="M92 75H102M92 79H102" stroke="#b88a10" stroke-width="1.2"/></svg>`;
+}
+function foe(big){
+ const s=big?'#ff3d8b':'#8a6cff';
+ return `<svg viewBox="0 0 120 120" role="img" aria-label="Γκρινιάρης"><ellipse cx="60" cy="113" rx="36" ry="5" fill="rgba(0,0,0,.3)"/>
+ <path d="M40 36L30 10L54 30ZM80 36L90 10L66 30Z" fill="${big?'#ffc93c':'#ff3d8b'}"/>
+ <path d="M18 106Q6 54 36 36Q60 20 84 36Q114 54 102 106Q92 98 82 106Q72 98 60 106Q48 98 38 106Q28 98 18 106Z" fill="#2b1b4a" stroke="${s}" stroke-width="3"/>
+ ${big?'<circle cx="34" cy="50" r="3" fill="#ffc93c"/><circle cx="88" cy="56" r="3" fill="#ffc93c"/>':''}
+ <ellipse cx="60" cy="62" rx="18" ry="16" fill="#fff"/><circle cx="63" cy="64" r="8" fill="#ff3d8b"/><circle cx="65.5" cy="61" r="2.6" fill="#fff"/>
+ <path d="M40 42L56 50M80 42L66 50" stroke="${s}" stroke-width="4" stroke-linecap="round"/>
+ <path d="M44 88L50 94L56 88L62 94L68 88L74 94L78 89" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>`;
+}
+const sealed=()=>`<svg viewBox="0 0 120 120"><g transform="translate(6 6) scale(4.5)"><use href="#st" width="24" height="24" fill="#ffc93c"/></g><circle cx="52" cy="60" r="4" fill="#2a1640"/><circle cx="68" cy="60" r="4" fill="#2a1640"/><path d="M52 72Q60 79 68 72" stroke="#2a1640" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ---------- visual helpers ---------- */
+const tok=n=>Array.from({length:n},()=>'<svg class="tk" viewBox="0 0 24 24"><use href="#st"/></svg>').join('');
+function groupVis(N,g,label){
+ return {vis:`<div class="pile">${tok(N)}</div><button class="btn sm alt" data-act="grp">${label}</button>`,
+ setup(v){const p=v.querySelector('.pile'),b=v.querySelector('[data-act=grp]');let c=0;
+  b.onclick=()=>{const free=[...p.querySelectorAll(':scope>.tk')];if(free.length<g)return;
+   const w=document.createElement('span');w.className='grp c'+(c++%4);p.insertBefore(w,free[0]);free.slice(0,g).forEach(t=>w.appendChild(t));snd('tick');
+   const left=free.length-g;if(left<g){b.disabled=true;b.textContent=left?`Περισσεύουν ${left}`:'Δεν περισσεύει κανένα!'}}}};
+}
+const NM=['Ίρις','Λέα','Μάγια'];
+
+/* ---------- question generators ---------- */
+function gShare(L){
+ const k=L==1?R(2,3):L==2?R(2,5):R(3,6),q=L==1?R(2,5):L==2?R(2,6):R(3,8),N=k*q;
+ return {kind:'num',ans:q,text:`Μοίρασε <b>${N}</b> αστεράκια εξίσου σε <b>${k}</b> θαυμαστές. Πόσα παίρνει ο καθένας;`,eq:`${N} : ${k} = ;`,
+  vis:`<div class="pile">${tok(N)}</div><div class="bags">${Array.from({length:k},(_,i)=>`<div class="bag"><div class="bt"></div><span>θαυμαστής ${i+1}</span></div>`).join('')}</div><button class="btn sm alt" data-act="deal">Δώσε από 1 σε όλους</button>`,
+  setup(v){const b=v.querySelector('[data-act=deal]'),p=v.querySelector('.pile'),bags=[...v.querySelectorAll('.bt')];
+   b.onclick=()=>{if(p.children.length<k)return;bags.forEach(x=>x.appendChild(p.lastElementChild));snd('tick');if(p.children.length<k){b.disabled=true;b.textContent='Η μοιρασιά τελείωσε!'}}},
+  hint:`Πάτα «Δώσε από 1 σε όλους» μέχρι να τελειώσουν τα αστεράκια. Μετά μέτρα πόσα έχει ένας θαυμαστής.`,
+  expl:`${N} : ${k} = ${q}, γιατί ${k} × ${q} = ${N}.`};
+}
+function gGroups(L){
+ const g=L==1?R(2,3):L==2?R(2,5):R(3,7),n=L==1?R(2,5):L==2?R(2,6):R(3,8),N=g*n,gv=groupVis(N,g,'Γέμισε ένα φακελάκι');
+ return {kind:'num',ans:n,text:`Έχουμε <b>${N}</b> αστεράκια. Βάζουμε <b>${g}</b> σε κάθε φακελάκι. Πόσα φακελάκια γεμίζουμε;`,eq:`${N} : ${g} = ;`,
+  vis:L<3||Math.random()<.5?gv.vis:'',setup:gv.setup,
+  hint:`Μέτρα πόσες φορές χωράει το ${g} στο ${N}. Βοηθάει η προπαίδεια του ${g}.`,expl:`${N} : ${g} = ${n}, γιατί ${n} φακελάκια × ${g} = ${N}.`};
+}
+function gFamily(L){
+ const m=L==1?5:L==2?7:9,a=R(2,m),b=R(2,m),N=a*b,v=L==3?R(1,2):R(0,2);
+ const arr=`<div class="arr" style="--c:${b}">${tok(N)}</div>`;
+ if(v==0)return {kind:'num',ans:b,text:`Βλέπεις <b>${a}</b> σειρές με <b>${b}</b> αστεράκια: ${a} × ${b} = ${N}.<br>Πόσο κάνει λοιπόν <b>${N} : ${a}</b>;`,eq:`${N} : ${a} = ;`,vis:arr,
+  hint:`Πόσα αστεράκια έχει κάθε σειρά;`,expl:`${N} : ${a} = ${b}, γιατί ${a} × ${b} = ${N}.`};
+ if(v==1){const ok=`${N} : ${a} = ${b}`,ch=[ok,`${N} : ${a} = ${b+1}`,`${a} : ${b} = ${N}`,N-a==b?`${N} + ${a} = ${b}`:`${N} − ${a} = ${b}`];
+  return {kind:'choice',ans:ok,choices:shuffle(ch),text:`Ποια διαίρεση ταιριάζει με τον πολλαπλασιασμό <b>${a} × ${b} = ${N}</b>;`,vis:L<3?arr:'',
+  hint:`Ξεκίνα από το γινόμενο ${N} και διαίρεσε με έναν από τους δύο παράγοντες.`,expl:`Αφού ${a} × ${b} = ${N}, τότε ${N} : ${a} = ${b} και ${N} : ${b} = ${a}.`}}
+ return {kind:'num',ans:a,text:`Αφού <b>${a} × ${b} = ${N}</b>, πόσο κάνει <b>${N} : ${b}</b>;`,eq:`${N} : ${b} = ;`,
+  hint:`Ο πολλαπλασιασμός και η διαίρεση είναι «αδέρφια». Ποιος αριθμός επί ${b} κάνει ${N};`,expl:`${N} : ${b} = ${a}, γιατί ${a} × ${b} = ${N}.`};
+}
+function near(a){const s=new Set([a]);for(const x of shuffle([a-1,a+1,a+2,a-2,a+3,a+4]))if(x>0&&s.size<4)s.add(x);let x=5;while(s.size<4)s.add(a+x++);return shuffle([...s].map(String))}
+function gFacts(L){
+ const d=pick(L==1?[2,5,10]:L==2?[2,3,4,5]:[6,7,8,9]),q=R(1,10),N=d*q,miss=L==3&&Math.random()<.35,ans=miss?d:q;
+ return {kind:'choice',ans:String(ans),choices:near(ans),text:miss?'Ποιος αριθμός λείπει;':'Πόσο κάνει;',eq:miss?`${N} : □ = ${q}`:`${N} : ${d} = ;`,
+  hint:miss?`Σκέψου: ; × ${q} = ${N}`:`Σκέψου την προπαίδεια του ${d}: ${d} × ; = ${N}`,expl:`${N} : ${d} = ${q}, γιατί ${d} × ${q} = ${N}.`};
+}
+function gRem(L){
+ const d=L==1?R(2,4):L==2?R(2,6):R(3,9),q=L==1?R(2,5):L==2?R(2,8):R(3,10),r=Math.random()<.2?0:R(1,d-1),N=d*q+r,gv=groupVis(N,d,'Φτιάξε μια ομάδα');
+ return {kind:'qr',ans:q,ans2:r,text:`Χωρίζουμε <b>${N}</b> αστεράκια σε ομάδες των <b>${d}</b>. Πόσες ομάδες γίνονται και πόσα περισσεύουν;`,eq:`${N} : ${d} = ;  υπόλοιπο ;`,
+  vis:L<3?gv.vis:'',setup:gv.setup,
+  hint:`Βρες τον μεγαλύτερο αριθμό της προπαίδειας του ${d} που δεν ξεπερνά το ${N}. Το υπόλοιπο είναι πάντα μικρότερο από ${d}.`,
+  expl:`${N} : ${d} = ${q}${r?` και υπόλοιπο ${r}, γιατί ${d} × ${q} + ${r} = ${N}`:`, τέλεια διαίρεση (υπόλοιπο 0), γιατί ${d} × ${q} = ${N}`}.`};
+}
+const hl=(x,on)=>on?`<span class="hl">${x}</span>`:x;
+function gTerms(L){
+ const d=R(3,9),q=R(2,9);
+ if(L==1){const r=Math.random()<.4?R(1,d-1):0,N=d*q+r,nm={D:'διαιρετέος',d:'διαιρέτης',p:'πηλίκο',u:'υπόλοιπο'},k=pick(r?['D','d','p','u']:['D','d','p']);
+  return {kind:'choice',ans:nm[k],choices:['διαιρετέος','διαιρέτης','πηλίκο','υπόλοιπο'],text:'Πώς λέγεται ο αριθμός που φωτίζεται;',
+   eq:`${hl(N,k=='D')} : ${hl(d,k=='d')} = ${hl(q,k=='p')}${r?` &nbsp;υπ. ${hl(r,k=='u')}`:''}`,
+   hint:'Διαιρετέος: αυτό που μοιράζω. Διαιρέτης: σε πόσους/ανά πόσα. Πηλίκο: το αποτέλεσμα. Υπόλοιπο: ό,τι περισσεύει.',
+   expl:`Στο ${N} : ${d} = ${q}${r?` (υπ. ${r})`:''}: ο ${N} είναι ο διαιρετέος, ο ${d} ο διαιρέτης, ο ${q} το πηλίκο${r?` και ο ${r} το υπόλοιπο`:''}.`}}
+ const N=d*q;
+ if(L==2){const v=R(0,2),eq=[`□ : ${d} = ${q}`,`${N} : □ = ${q}`,`${N} : ${d} = □`][v],ans=[N,d,q][v];
+  return {kind:'num',ans,text:'Βρες τον αριθμό που λείπει.',eq,hint:v==0?`Ο διαιρετέος βρίσκεται με πολλαπλασιασμό: ${d} × ${q} = ;`:v==1?`Σκέψου: ; × ${q} = ${N}`:`Σκέψου: ${d} × ; = ${N}`,
+   expl:`${N} : ${d} = ${q}, γιατί ${d} × ${q} = ${N}.`}}
+ const v=R(0,2),r=R(1,d-1);
+ if(v==0)return {kind:'num',ans:d*q+r,text:`Σε μια διαίρεση ο διαιρέτης είναι <b>${d}</b>, το πηλίκο <b>${q}</b> και το υπόλοιπο <b>${r}</b>. Ποιος είναι ο διαιρετέος;`,eq:'Δ = δ × π + υ',
+  hint:`Πολλαπλασίασε ${d} × ${q} και πρόσθεσε το υπόλοιπο ${r}.`,expl:`Δ = ${d} × ${q} + ${r} = ${d*q} + ${r} = ${d*q+r}.`};
+ if(v==1){const bad=d+R(0,2),ok=shuffle(Array.from({length:d},(_,i)=>i)).slice(0,3);
+  return {kind:'choice',ans:String(bad),choices:shuffle([bad,...ok].map(String)),text:`Διαιρώ έναν αριθμό με το <b>${d}</b>. Ποιο από αυτά <b>δεν</b> μπορεί να είναι υπόλοιπο;`,
+   hint:'Το υπόλοιπο είναι πάντα μικρότερο από τον διαιρέτη.',expl:`Το υπόλοιπο πρέπει να είναι μικρότερο από ${d}, άρα το ${bad} δεν μπορεί να είναι υπόλοιπο.`}}
+ const M=d*q+r,good=Math.random()<.5,sq=good?q:q-1,sr=good?r:r+d;
+ return {kind:'choice',ans:good?'Σωστή':'Λάθος',choices:['Σωστή','Λάθος'],text:'Έλεγξε τη διαίρεση με επαλήθευση. Είναι σωστή;',eq:`${M} : ${d} = ${sq} &nbsp;υπ. ${sr}`,
+  hint:`Υπολόγισε ${d} × ${sq} + ${sr} και κοίτα αν το υπόλοιπο είναι μικρότερο από ${d}.`,
+  expl:good?`Σωστή: ${d} × ${q} + ${r} = ${M} και ${r} < ${d}.`:`Λάθος: το υπόλοιπο ${sr} δεν είναι μικρότερο από ${d}. Σωστά: ${M} : ${d} = ${q} υπ. ${r}.`};
+}
+function longHTML(o,k){
+ const c=(r,col,t,x='')=>`<div class="lc ${x}" style="grid-area:${r}/${col}">${t}</div>`,Q='<span class="qm">?</span>';
+ let h=c(1,2,o.A)+c(1,3,o.B,k==3?'down':'')+c(1,4,o.d,'dv')+c(2,4,(k>0?o.q1:Q)+(k>3?o.q2:k==3?Q:''),'qt');
+ if(k>=1)h+=c(2,1,'−','ul')+c(2,2,k>1?o.p1:Q,'ul')+c(2,3,'','ul');
+ if(k>=2)h+=c(3,2,k>2?o.r1:Q);
+ if(k>=3)h+=c(3,3,o.B,'bd');
+ if(k>=4){const p=String(o.p2);h+=c(4,1,'−','ul')+(k>4?(p.length>1?c(4,2,p[0],'ul')+c(4,3,p[1],'ul'):c(4,2,'','ul')+c(4,3,p,'ul')):c(4,2,'','ul')+c(4,3,Q,'ul'))}
+ if(k>=5)h+=c(5,3,k>5?o.r2:Q,k>5?'fin':'');
+ return `<div class="long" aria-label="Κάθετη διαίρεση">${h}</div>`;
+}
+function gLong(L){
+ let d,N,A,B,q1,r1,rr,q2,r2;
+ for(let t=0;t<800;t++){d=L==1?R(2,4):R(2,9);N=R(20,99);A=Math.floor(N/10);B=N%10;q1=Math.floor(A/d);r1=A%d;rr=r1*10+B;q2=Math.floor(rr/d);r2=rr%d;
+  if(A<d)continue;if(L==1&&(r1||r2))continue;if(L==2&&(!r1||r2))continue;if(L==3&&!r2)continue;break}
+ const o={A,B,d,q1,r1,q2,r2,p1:q1*d,p2:q2*d},Q=q1*10+q2;
+ return {kind:'steps',text:`Κάνε κάθετα τη διαίρεση <b>${N} : ${d}</b>. Ξεκινάμε από τις δεκάδες.`,draw:k=>longHTML(o,k),steps:[
+  {p:`Πόσες φορές χωράει το ${d} στο ${A};`,a:q1,h:`Σκέψου την προπαίδεια του ${d}: ${d} × ; ≤ ${A}`},
+  {p:`Πολλαπλασιάζω: ${q1} × ${d} = ;`,a:o.p1,h:`Πόσο κάνει ${q1} φορές το ${d};`},
+  {p:`Αφαιρώ: ${A} − ${o.p1} = ;`,a:r1,h:`Από το ${A} βγάζω ${o.p1}.`},
+  {p:`Κατεβάζω το ${B} και έχω ${rr}. Πόσες φορές χωράει το ${d} στο ${rr};`,a:q2,h:`Σκέψου: ${d} × ; ≤ ${rr}${rr<d?'. Αν δεν χωράει καμία φορά, γράφω 0.':''}`},
+  {p:`Πολλαπλασιάζω: ${q2} × ${d} = ;`,a:o.p2,h:`Πόσο κάνει ${q2} φορές το ${d};`},
+  {p:`Αφαιρώ: ${rr} − ${o.p2} = ; (αυτό είναι το υπόλοιπο)`,a:r2,h:`Από το ${rr} βγάζω ${o.p2}.`}],
+  expl:`${N} : ${d} = ${Q}${r2?` υπ. ${r2}`:''}. Επαλήθευση: ${d} × ${Q}${r2?` + ${r2}`:''} = ${N}.`};
+}
+function gProb(L){
+ const k=R(2,L==1?5:9),q=R(2,L==1?6:10),N=k*q,[a,b]=shuffle(NM.slice()),r=R(1,k-1),M=k*q+r;
+ const T={
+  share:()=>({kind:'num',ans:q,text:`Η ${a} έχει ${N} φωτεινά ραβδάκια και τα μοιράζει εξίσου σε ${k} φίλους. Πόσα παίρνει ο καθένας;`,hint:'Μοιράζω εξίσου: κάνω διαίρεση.',expl:`${N} : ${k} = ${q} ραβδάκια ο καθένας.`}),
+  meas:()=>({kind:'num',ans:q,text:`Η ${a} κολλάει ${N} αυτοκόλλητα στο άλμπουμ της, ${k} σε κάθε σελίδα. Πόσες σελίδες γεμίζει;`,hint:`Πόσες φορές χωράει το ${k} στο ${N};`,expl:`${N} : ${k} = ${q} σελίδες.`}),
+  price:()=>({kind:'num',ans:q,text:`Ένα μπρελόκ των Αστρόφωνων κοστίζει ${k} €. Πόσα μπρελόκ αγοράζει η ${a} με ${N} €;`,hint:`Πόσες φορές χωράει το ${k} στο ${N};`,expl:`${N} : ${k} = ${q} μπρελόκ.`}),
+  rows:()=>({kind:'qr',ans:q,ans2:r,text:`${M} θαυμαστές κάθονται σε σειρές των ${k} θέσεων. Πόσες σειρές γεμίζουν και πόσοι θαυμαστές περισσεύουν;`,hint:`Κάνε ${M} : ${k}. Ό,τι περισσεύει είναι το υπόλοιπο.`,expl:`${M} : ${k} = ${q} υπ. ${r}: γεμίζουν ${q} σειρές και περισσεύουν ${r}.`}),
+  less:()=>({kind:'num',ans:q,text:`Η ${a} έχει ${N} κονκάρδες. Η ${b} έχει ${k} φορές λιγότερες. Πόσες κονκάρδες έχει η ${b};`,hint:`«${k} φορές λιγότερες» σημαίνει διαιρώ με το ${k}.`,expl:`${N} : ${k} = ${q} κονκάρδες.`}),
+  taxi:()=>({kind:'num',ans:q+1,text:`${M} παιδιά πάνε στη συναυλία με ταξί. Κάθε ταξί παίρνει ${k} παιδιά. Πόσα ταξί χρειάζονται τουλάχιστον;`,hint:'Μην ξεχάσεις τα παιδιά που περισσεύουν! Χρειάζονται κι αυτά ταξί.',expl:`${M} : ${k} = ${q} υπ. ${r}. Τα ${r} παιδιά που περισσεύουν θέλουν ακόμα ένα ταξί: ${q} + 1 = ${q+1}.`}),
+  two:()=>{const x=R(2,5),y=R(2,8),P=x*y,ds=[2,3,4,5,6,7,8,9].filter(z=>P%z==0&&P/z>1),z=ds.length?pick(ds):x;
+   return {kind:'num',ans:P/z,text:`Η ${a} αγόρασε ${x} σακουλάκια με ${y} μπαλόνια το καθένα και τα μοίρασε εξίσου σε ${z} παιδιά. Πόσα μπαλόνια πήρε κάθε παιδί;`,hint:`Πρώτα βρες πόσα μπαλόνια είναι όλα (${x} × ${y}) και μετά μοίρασέ τα.`,expl:`${x} × ${y} = ${P} μπαλόνια, ${P} : ${z} = ${P/z} για κάθε παιδί.`}}
+ };
+ return T[pick(L==1?['share','meas','price']:L==2?['share','meas','rows','less','price']:['rows','less','taxi','two','meas'])]();
+}
+function gBoss(L){return pick([gFacts,gFacts,gRem,gTerms,gProb,gFamily,gGroups])(L)}
+
+/* ---------- stages ---------- */
+const ST=[
+ {id:'share',t:'Μοιράζω δίκαια',s:'Η διαίρεση ως μερισμός',c:'lea',g:gShare,
+  goal:'Μοιράζει εξίσου συλλογή αντικειμένων σε ομάδες και γράφει τη διαίρεση (Δ : δ = π).',
+  learn:`<p><b>Διαίρεση</b> σημαίνει μοιράζω <b>εξίσου</b>.</p><p>Έχω 12 αστεράκια και 3 θαυμαστές. Δίνω από ένα στον καθένα, ξανά και ξανά, μέχρι να τελειώσουν. Ο καθένας παίρνει 4.</p><div class="ex">${tok(12)}<br>12 : 3 = 4</div><p>Διαβάζουμε: «δώδεκα διά τρία ίσον τέσσερα».</p>`},
+ {id:'groups',t:'Φτιάχνω ομάδες',s:'Η διαίρεση ως μέτρηση',c:'iris',g:gGroups,
+  goal:'Βρίσκει πόσες φορές χωράει ένας αριθμός σε έναν άλλον (ομαδοποίηση).',
+  learn:`<p>Η διαίρεση απαντά και στην ερώτηση <b>«πόσες φορές χωράει;»</b></p><p>Έχω 12 αστεράκια και βάζω 3 σε κάθε φακελάκι. Γεμίζω 4 φακελάκια.</p><div class="ex">12 : 3 = 4 φακελάκια</div><p>Μπορείς να μετράς ανά 3: 3, 6, 9, 12. Τέσσερις φορές!</p>`},
+ {id:'family',t:'Αδέρφια πράξεις',s:'Πολλαπλασιασμός και διαίρεση',c:'maya',g:gFamily,
+  goal:'Συνδέει τη διαίρεση με τον πολλαπλασιασμό ως αντίστροφες πράξεις.',
+  learn:`<p>Ο πολλαπλασιασμός και η διαίρεση είναι <b>αδέρφια</b>: η μία πράξη «ξεκάνει» την άλλη.</p><div class="ex">3 × 4 = 12<br>12 : 3 = 4<br>12 : 4 = 3</div><p>Αν ξέρεις την προπαίδεια, ξέρεις και τη διαίρεση!</p>`},
+ {id:'facts',t:'Η προπαίδεια ανάποδα',s:'Νοερή διαίρεση έως το 100',c:'lea',g:gFacts,
+  goal:'Υπολογίζει νοερά διαιρέσεις της προπαίδειας (έως 100 : 10).',
+  learn:`<p>Για να βρω το <b>24 : 6</b> ρωτάω τον εαυτό μου: <b>6 × ; = 24</b></p><div class="ex">6 × 4 = 24 → 24 : 6 = 4</div><p>Ξεκινάμε από τα εύκολα (2, 5, 10) και φτάνουμε στα δύσκολα (6, 7, 8, 9).</p>`},
+ {id:'rem',t:'Περισσεύει κάτι;',s:'Διαίρεση με υπόλοιπο',c:'iris',g:gRem,
+  goal:'Κάνει τέλεια και ατελή διαίρεση και κατανοεί ότι το υπόλοιπο είναι μικρότερο από τον διαιρέτη.',
+  learn:`<p>Κάποιες φορές κάτι <b>περισσεύει</b>.</p><p>14 αστεράκια σε ομάδες των 4: φτιάχνω 3 ομάδες και περισσεύουν 2.</p><div class="ex">14 : 4 = 3 &nbsp;υπόλοιπο 2</div><p>Το <b>υπόλοιπο</b> είναι πάντα <b>μικρότερο</b> από τον διαιρέτη. Αν είναι 0, η διαίρεση λέγεται <b>τέλεια</b>· αλλιώς <b>ατελής</b>.</p>`},
+ {id:'terms',t:'Όροι και επαλήθευση',s:'Δ = δ × π + υ',c:'maya',g:gTerms,
+  goal:'Ονομάζει τους όρους της διαίρεσης, βρίσκει τον όρο που λείπει και επαληθεύει.',
+  learn:`<div class="ex">17 : 5 = 3 &nbsp;υπ. 2</div><p>17 = <b>διαιρετέος</b> (Δ), 5 = <b>διαιρέτης</b> (δ), 3 = <b>πηλίκο</b> (π), 2 = <b>υπόλοιπο</b> (υ).</p><p><b>Επαλήθευση:</b> Δ = δ × π + υ</p><div class="ex">5 × 3 + 2 = 17 ✓</div>`},
+ {id:'long',t:'Κάθετη διαίρεση',s:'Διψήφιος διά μονοψήφιο',c:'lea',g:gLong,n:4,
+  goal:'Εκτελεί κάθετα διαίρεση διψήφιου με μονοψήφιο διαιρέτη, βήμα βήμα.',
+  learn:`<p>Για μεγαλύτερους αριθμούς γράφουμε τη διαίρεση <b>κάθετα</b> και ξεκινάμε από τις <b>δεκάδες</b>.</p><div class="ex">84 : 4<br>8 δεκάδες : 4 = 2 → 2 × 4 = 8 → 8 − 8 = 0<br>κατεβάζω το 4 → 4 : 4 = 1<br>Πηλίκο 21</div><p>Τα βήματα: <b>διαιρώ → πολλαπλασιάζω → αφαιρώ → κατεβάζω</b>.</p>`},
+ {id:'prob',t:'Προβλήματα',s:'Σκέφτομαι και λύνω',c:'iris',g:gProb,
+  goal:'Λύνει προβλήματα μερισμού, μέτρησης, «φορές λιγότερα», με υπόλοιπο και δύο πράξεων.',
+  learn:`<p>Διάβασε το πρόβλημα <b>δύο φορές</b> και ρώτα:</p><p>• Μοιράζω εξίσου; • Φτιάχνω ομάδες; • Τι κάνω με αυτό που περισσεύει;</p><div class="ex">13 παιδιά, ταξί των 4 θέσεων<br>13 : 4 = 3 υπ. 1 → χρειάζονται 4 ταξί!</div>`},
+ {id:'boss',t:'Η Μεγάλη Συναυλία',s:'Τελική μάχη με όλα μαζί',c:'maya',g:gBoss,n:10,boss:true,
+  goal:'Συνδυαστική επανάληψη όλων των σταδίων.',
+  learn:`<p>Ο <b>Αρχιγκρινιάρης</b> ήρθε στη μεγάλη συναυλία! Θα χρειαστείς όλα όσα έμαθες: μοιρασιά, ομάδες, προπαίδεια, υπόλοιπο, όρους και προβλήματα.</p><p>Όλες μαζί, η Ίρις, η Λέα και η Μάγια τραγουδούν για σένα. Πάμε!</p>`}
+];
+const LV=['Επίπεδο 1','Επίπεδο 2','Επίπεδο 3'];
+const pr=id=>S.prog[id]||[0,0,0];
+const total=()=>ST.reduce((s,x)=>s+pr(x.id).reduce((a,b)=>a+b,0),0);
+const open=i=>i==0||pr(ST[i-1].id)[0]>0;
+const stars=(n,cls='')=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><use href="#st"/></svg>`).join('');
+
+/* ---------- sound & fx ---------- */
+let AC;
+function snd(t){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const seq={ok:[523,659,784],no:[262,196],tick:[988],win:[523,659,784,1047,880,1047]}[t],gap=t=='win'?.15:.09;
+ seq.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+i*gap;o.type=t=='no'?'sine':'triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(t=='tick'?.08:.18,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.3)})}catch(e){}}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(){if(calm)return;for(let i=0;i<34;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','conf');s.innerHTML='<use href="#st"/>';
+ s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';s.style.fill=pick(['#ffc93c','#ff3d8b','#2de2c6','#fff']);document.body.appendChild(s);setTimeout(()=>s.remove(),3400)}}
+function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+
+/* ---------- screens ---------- */
+const SCR=['home','map','learn','play','done','info'];
+function go(id){if(location.hash.slice(1)!==id)location.hash=id;else render(id)}
+function render(id){
+ if(!SCR.includes(id))id='home';
+ if((id=='play'&&(!G||G.over))||(id=='done'&&!G)||(id=='learn'&&LS==null))id='map';
+ SCR.forEach(s=>$('#'+s).hidden=s!==id);
+ $('#tot').textContent=total();
+ if(id=='home')home();if(id=='map')map();if(id=='learn')learnR();
+ scrollTo(0,0);
+}
+addEventListener('hashchange',()=>render(location.hash.slice(1)));
+
+function home(){
+ $('#trio').innerHTML=idol('iris')+idol('lea')+idol('maya');
+ $('#hf1').innerHTML=foe();$('#hf2').innerHTML=foe();
+ const t=total(),mx=ST.length*9;
+ $('#shT').textContent=`${t} από ${mx} αστέρια`;$('#shM').style.width=(t/mx*100)+'%';
+ $('#nameF').hidden=!!S.name;$('#hello').hidden=!S.name;
+ if(S.name)$('#hello').textContent=`Γεια σου, ${S.name}! ${t?'Η Ασπίδα σε περιμένει να συνεχίσεις.':'Οι Αστρόφωνες σε χρειάζονται!'}`;
+}
+function map(){
+ $('#tour').innerHTML=ST.map((s,i)=>{const p=pr(s.id),ok=open(i);
+  return `<article class="stop${s.boss?' boss':''}"><div class="av">${s.boss?foe(true):idol(s.c)}</div><div class="n">Στάση ${i+1}</div><h3>${s.t}</h3><div class="sb">${s.s}</div>
+  <div class="lv">${LV.map((l,j)=>`<button data-s="${i}" data-l="${j+1}" ${ok&&(j==0||p[j-1]>0)?'':'disabled'}>${l}<span class="ss">${stars(p[j])}</span></button>`).join('')}</div>
+  <button class="lrn" data-learn="${i}">Μάθημα: πώς δουλεύει;</button>
+  ${ok?'':`<div class="lock"><div><b>🔒</b>Κέρδισε 1 αστέρι στο Επίπεδο 1 της «${ST[i-1].t}»</div></div>`}</article>`}).join('');
+}
+$('#tour').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.learn!=null){LS={i:+b.dataset.learn,l:1};go('learn');return}
+ const i=+b.dataset.s,l=+b.dataset.l;if(!S.seen[ST[i].id]){LS={i,l};go('learn')}else start(i,l)};
+
+let LS=null;
+function learnR(){const s=ST[LS.i];
+ $('#lcard').innerHTML=`<div class="who">${s.boss?foe(true):idol(s.c)}</div><div><h2>${s.t}</h2>${s.learn}<div class="row" style="margin-top:14px"><button class="btn" id="lgo">Πάμε! ${LV[LS.l-1]}</button><button class="btn ghost sm" id="lback">Πίσω</button></div></div>`;
+ $('#lgo').onclick=()=>{S.seen[s.id]=1;save();start(LS.i,LS.l)};$('#lback').onclick=()=>go('map');
+}
+
+/* ---------- game engine ---------- */
+let G=null;
+function start(i,L){const s=ST[i];G={si:i,L,total:s.n||8,i:0,mist:0,combo:0,best:0,over:false};
+ $('#aH').innerHTML=s.boss?idol(pick(['iris','lea','maya'])):idol(s.c);$('#aF').innerHTML=foe(s.boss);$('#hp').style.width='100%';
+ nextQ();go('play')}
+function nextQ(){if(G.i>=G.total)return finish();G.q=ST[G.si].g(G.L);G.tries=0;G.step=0;G.lock=false;renderQ()}
+function renderQ(){const q=G.q;
+ $('#qn').innerHTML=`<b>${ST[G.si].t}</b> · ${LV[G.L-1]} · Ερώτηση ${G.i+1} από ${G.total}`;
+ $('#pb').style.width=(G.i/G.total*100)+'%';
+ $('#combo').textContent=G.combo>=3?`Σερί ${G.combo}!`:'';
+ $('#qt').innerHTML=q.text+(q.eq?`<div class="eq">${q.eq}</div>`:'')+(q.kind=='steps'?`<div class="step" id="stp">${q.steps[0].p}</div>`:'');
+ const v=$('#vis');v.innerHTML=q.kind=='steps'?q.draw(0):(q.vis||'');v.hidden=!v.innerHTML;if(q.setup&&q.vis)q.setup(v);
+ const fb=$('#fb');fb.className='fb';fb.innerHTML='';renderAns();
+}
+function renderAns(){const q=G.q,a=$('#ans');G.val=['',''];G.f=0;
+ if(q.kind=='choice'){a.innerHTML=`<div class="chs">${q.choices.map(c=>`<button class="ch" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;return}
+ const d=q.kind=='qr'?`<div class="disp2"><button class="dsp on" data-f="0"><small>πηλίκο</small><b></b></button><button class="dsp" data-f="1"><small>υπόλοιπο</small><b></b></button></div>`
+  :`<div class="disp1"><button class="dsp on" data-f="0"><small>η απάντησή σου</small><b></b></button></div>`;
+ a.innerHTML=d+`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="Σβήσε">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok" aria-label="Έλεγχος">✓</button></div>`;
+}
+function upd(){document.querySelectorAll('.dsp').forEach((d,i)=>{d.querySelector('b').textContent=G.val[i];d.classList.toggle('on',i==G.f)})}
+function key(k){if(!G||G.lock||G.over||G.q.kind=='choice')return;
+ if(k=='ok')return submit();
+ if(k=='del')G.val[G.f]=G.val[G.f].slice(0,-1);
+ else if(G.val[G.f].length<3)G.val[G.f]=(G.val[G.f]=='0'?'':G.val[G.f])+k;
+ upd()}
+$('#ans').onclick=e=>{const b=e.target.closest('button');if(!b||!G)return;
+ if(b.classList.contains('ch')){if(!G.lock&&!b.disabled)judge(b.dataset.v===String(G.q.ans),b);return}
+ if(b.dataset.f!=null){G.f=+b.dataset.f;upd();return}
+ if(b.dataset.k!=null)key(b.dataset.k)};
+addEventListener('keydown',e=>{if($('#play').hidden||!G)return;
+ if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key=='Backspace')key('del');else if(e.key=='Enter'){e.preventDefault();const c=$('#fb .btn');c?c.click():key('ok')}
+ else if(e.key=='Tab'&&G.q.kind=='qr'){e.preventDefault();G.f=1-G.f;upd()}});
+function submit(){const q=G.q,v=G.val;
+ if(q.kind=='qr'){if(v[0]===''||v[1]===''){if(v[0]!==''){G.f=1;upd()}fb('hint','Συμπλήρωσε και το πηλίκο και το υπόλοιπο.');return}return judge(+v[0]==q.ans&&+v[1]==q.ans2)}
+ if(v[0]==='')return;judge(+v[0]==(q.kind=='steps'?q.steps[G.step].a:q.ans))}
+function fb(type,html){const f=$('#fb');f.className='fb '+(type=='hint'?'bad':type);f.innerHTML=html}
+const PR=['Τέλεια!','Μπράβο!','Υπέροχα!','Σαν σταρ!','Φανταστικά!','Ναι, αυτό είναι!'];
+function judge(ok,btn){const q=G.q;
+ if(ok){snd('ok');G.combo++;G.best=Math.max(G.best,G.combo);if(btn)btn.classList.add('good');
+  if(q.kind=='steps'&&G.step<q.steps.length-1){G.step++;G.tries=0;$('#vis').innerHTML=q.draw(G.step);$('#stp').innerHTML=q.steps[G.step].p;G.val=['',''];upd();fb('good',`<strong>${pick(PR)}</strong>`);return}
+  if(q.kind=='steps')$('#vis').innerHTML=q.draw(6);
+  G.lock=true;fb('good',`<strong>${pick(PR)}</strong>${q.expl}`);hit();setTimeout(advance,q.kind=='steps'?2400:1700);return}
+ snd('no');G.combo=0;G.mist++;G.tries++;anim($('#qt'),'shake');$('#combo').textContent='';
+ if(btn){btn.classList.add('bad');btn.disabled=true}
+ const hint=q.kind=='steps'?q.steps[G.step].h:q.hint;
+ if(G.tries<2){fb('bad',`<strong>Σχεδόν! Δοκίμασε ξανά.</strong>${hint}`);G.val=['',''];G.f=0;if(q.kind!='choice')upd();return}
+ if(q.kind=='steps'){const a=q.steps[G.step].a;G.step++;G.tries=0;
+  if(G.step<q.steps.length){$('#vis').innerHTML=q.draw(G.step);$('#stp').innerHTML=q.steps[G.step].p;fb('bad',`<strong>Η σωστή απάντηση ήταν ${a}.</strong>Συνεχίζουμε με το επόμενο βήμα.`);G.val=['',''];upd();return}
+  $('#vis').innerHTML=q.draw(6);}
+ G.lock=true;
+ const ans=q.kind=='qr'?`${q.ans} με υπόλοιπο ${q.ans2}`:q.kind=='steps'?'':q.ans;
+ fb('bad',`<strong>${ans!==''?`Η σωστή απάντηση είναι: ${esc(ans)}`:'Δες τη λύση:'}</strong>${q.expl}<br><button class="btn sm alt" id="cont">Κατάλαβα, συνέχεια</button>`);
+ if(btn)document.querySelectorAll('.ch').forEach(b=>{if(b.dataset.v===String(q.ans))b.classList.add('good')});
+ $('#cont').onclick=()=>{hit();advance()};
+}
+function hit(){const n=document.createElement('span');n.className='note';n.textContent='♪';$('#arena').appendChild(n);setTimeout(()=>n.remove(),650);
+ setTimeout(()=>{anim($('#aF'),'hit');$('#hp').style.width=Math.max(0,(1-(G.i+1)/G.total)*100)+'%'},calm?0:500)}
+function advance(){if(!G||G.over)return;G.i++;nextQ()}
+function finish(){const s=ST[G.si],t=G.total,m=G.mist;
+ const n=m<=Math.max(1,Math.floor(t/8))?3:m<=Math.ceil(t/2.5)?2:1;
+ const p=pr(s.id).slice();const prev=p[G.L-1];p[G.L-1]=Math.max(prev,n);S.prog[s.id]=p;save();G.over=true;
+ const nextOpen=G.L<3?{i:G.si,l:G.L+1}:G.si+1<ST.length?{i:G.si+1,l:1}:null;
+ const msg=n==3?'Ο Γκρινιάρης έγινε αστεράκι! Αστραφτερή εμφάνιση!':n==2?'Ο Γκρινιάρης νικήθηκε! Με λίγη εξάσκηση φτάνεις τα 3 αστέρια.':'Τον νίκησες! Δοκίμασε ξανά για περισσότερα αστέρια.';
+ $('#doneB').innerHTML=`<div class="big">${sealed()}</div><h2>${s.boss&&n?'Η Ασπίδα λάμπει!':'Νίκη!'}</h2><div class="st">${stars(n)}</div>
+  <p class="lead">${msg}${S.name?` Μπράβο, ${esc(S.name)}!`:''}<br>Λάθη: ${m} · Μεγαλύτερο σερί: ${G.best}</p>
+  <div class="row" style="justify-content:center">${nextOpen?'<button class="btn" id="dNext">Επόμενο</button>':''}<button class="btn alt sm" id="dAgain">Ξανά</button><button class="btn ghost sm" id="dMap">Περιοδεία</button></div>`;
+ snd('win');confetti();go('done');
+ const ni=nextOpen;if(ni)$('#dNext').onclick=()=>{if(ni.l==1&&!S.seen[ST[ni.i].id]){LS=ni;go('learn')}else start(ni.i,ni.l)};
+ const a={i:G.si,l:G.L};$('#dAgain').onclick=()=>start(a.i,a.l);$('#dMap').onclick=()=>go('map');
+}
+
+/* ---------- chrome ---------- */
+$('#go').onclick=()=>go('map');$('#toHome').onclick=()=>go('home');$('#toInfo').onclick=()=>go('info');
+$('#quit').onclick=()=>ask('Θέλεις να σταματήσεις αυτή τη μάχη; Η πρόοδος του γύρου θα χαθεί.',()=>{G.over=true;go('map')});
+$('#nameF').onsubmit=e=>{e.preventDefault();S.name=$('#nameI').value.trim().slice(0,20);save();home()};
+const sb=$('#snd');const sndU=()=>{sb.style.opacity=S.sound?1:.45;sb.setAttribute('aria-pressed',S.sound)};sndU();
+sb.onclick=()=>{S.sound=!S.sound;save();sndU();snd('tick')};
+function ask(t,yes){$('#mT').textContent=t;$('#modal').hidden=false;$('#mYes').onclick=()=>{$('#modal').hidden=true;yes()};$('#mNo').onclick=()=>$('#modal').hidden=true}
+$('#reset').onclick=()=>ask('Να σβηστούν όλα τα αστέρια και η πρόοδος;',()=>{S.prog={};S.seen={};save();go('home')});
+$('#curr').innerHTML=ST.map((s,i)=>`<tr><td><b>${i+1}. ${s.t}</b></td><td>${s.goal}</td><td>${s.boss?'Μικτές ερωτήσεις σε 3 βαθμίδες':['Μικροί αριθμοί, με εικόνα','Μεγαλύτεροι αριθμοί','Χωρίς βοήθεια εικόνας / πιο απαιτητικά'].join(' · ')}</td></tr>`).join('');
+let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$('#inst').hidden=true};
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+render(location.hash.slice(1)||'home');
+}
+</script>
+</body>
+</html>
