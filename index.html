@@ -377,7 +377,7 @@ function gTerms(L){
 }
 function longHTML(o,k){
  const c=(r,col,t,x='')=>`<div class="lc ${x}" style="grid-area:${r}/${col}">${t}</div>`,Q='<span class="qm">?</span>';
- let h=c(1,2,o.A)+c(1,3,o.B,k==3?'down':'')+c(1,4,o.d,'dv')+c(2,4,(k>0?o.q1:Q)+(k>3?o.q2:k==3?Q:''),'qt');
+ let h=c(1,2,o.A)+c(1,3,o.B,k==3?'down':'')+c(1,4,o.d,'dv')+c(2,4,`${k>0?o.q1:Q}${k>3?o.q2:k==3?Q:''}`,'qt');
  if(k>=1)h+=c(2,1,'−','ul')+c(2,2,k>1?o.p1:Q,'ul')+c(2,3,'','ul');
  if(k>=2)h+=c(3,2,k>2?o.r1:Q);
  if(k>=3)h+=c(3,3,o.B,'bd');
