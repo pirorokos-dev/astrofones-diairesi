@@ -137,6 +137,8 @@ h2{font-size:clamp(28px,4.5vw,38px);line-height:1.1;margin:8px 0 4px}
 .lc.down{animation:bob .8s ease-in-out infinite}
 .lc.fin{color:var(--pink)}
 .qm{color:var(--pink);animation:pulse 1s infinite}
+.combo.cpop{animation:cpop .6s}
+@keyframes cpop{0%{transform:translateX(-50%) scale(.4)}55%{transform:translateX(-50%) scale(1.5);text-shadow:0 0 14px var(--gold)}}
 @keyframes pulse{50%{opacity:.35}}
 .disp1,.disp2{display:grid;gap:8px;margin-bottom:8px}
 .disp2{grid-template-columns:1fr 1fr}
@@ -192,7 +194,8 @@ h2{font-size:clamp(28px,4.5vw,38px);line-height:1.1;margin:8px 0 4px}
 <header class="top">
  <button class="brand" id="toHome" aria-label="Αρχική"><svg viewBox="0 0 24 24"><use href="#st" fill="#ffc93c"/></svg><span>Αστρόφωνες</span></button>
  <span class="pill" title="Αστέρια"><svg viewBox="0 0 24 24"><use href="#st"/></svg><span id="tot">0</span></span>
- <button class="ib" id="snd" aria-label="Ήχος">♪</button>
+ <button class="ib" id="mus" aria-label="Μουσική" title="Μουσική">♫</button>
+ <button class="ib" id="snd" aria-label="Ήχοι" title="Ήχοι">♪</button>
  <button class="ib" id="toInfo" aria-label="Για γονείς και εκπαιδευτικούς">?</button>
 </header>
 
@@ -453,10 +456,26 @@ const stars=(n,cls='')=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'o
 
 /* ---------- sound & fx ---------- */
 let AC;
-function snd(t){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
- const seq={ok:[523,659,784],no:[262,196],tick:[988],win:[523,659,784,1047,880,1047]}[t],gap=t=='win'?.15:.09;
- seq.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+i*gap;o.type=t=='no'?'sine':'triangle';o.frequency.value=f;
-  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(t=='tick'?.08:.18,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.3)})}catch(e){}}
+const ac=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC};
+function tone(f,s,d,v,type='triangle',f2){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);
+ g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d+.05)}
+const SFX={ok:{n:[523,659,784]},no:{n:[262,196],type:'sine'},tick:{n:[988],v:.08},win:{n:[523,659,784,1047,880,1047],gap:.15},combo:{n:[784,988,1175,1568,1976],gap:.07,v:.15}};
+function snd(t){if(!S.sound)return;try{const now=ac().currentTime;
+ if(t=='zap'){tone(1500,now,.2,.07,'square',260);tone(180,now+.03,.25,.22,'sine',60);[2093,2637,3136].forEach((f,i)=>tone(f,now+.15+i*.05,.14,.05));return}
+ const x=SFX[t];x.n.forEach((f,i)=>tone(f,now+i*(x.gap||.09),.25,x.v||.18,x.type))}catch(e){}}
+/* background music: an original 4-bar loop (C – Am – F – G), 104 bpm, scheduled ahead with Web Audio */
+const MEL=[72,0,76,79,76,0,74,72, 69,0,72,76,74,72,69,0, 65,69,72,0,74,0,72,69, 67,0,71,74,79,0,74,0],BAS=[48,45,41,43],EI=60/104/2;
+const mf=m=>440*2**((m-69)/12);
+const mus={t:0,i:0,id:0};
+function musTick(){const a=ac();while(mus.t<a.currentTime+.3){const i=mus.i%32,s=mus.t,b=BAS[i>>3]+12;
+ if(MEL[i])tone(mf(MEL[i]),s,EI*1.7,.035);
+ if(i%4==0)tone(mf(b),s,EI*3,.05);
+ if(i%4==2)tone(mf(b+7),s,EI*1.6,.03);
+ if(i%2==1)tone(6000,s,.04,.006,'square');
+ mus.i++;mus.t+=EI}}
+function musStart(){if(mus.id||!S.music||document.hidden)return;try{mus.t=ac().currentTime+.1;mus.id=setInterval(musTick,60);musTick()}catch(e){}}
+function musStop(){clearInterval(mus.id);mus.id=0}
+document.addEventListener('visibilitychange',()=>document.hidden?musStop():musStart());
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function confetti(){if(calm)return;for(let i=0;i<34;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','conf');s.innerHTML='<use href="#st"/>';
  s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';s.style.fill=pick(['#ffc93c','#ff3d8b','#2de2c6','#fff']);document.body.appendChild(s);setTimeout(()=>s.remove(),3400)}}
@@ -539,7 +558,9 @@ function submit(){const q=G.q,v=G.val;
 function fb(type,html){const f=$('#fb');f.className='fb '+(type=='hint'?'bad':type);f.innerHTML=html}
 const PR=['Τέλεια!','Μπράβο!','Υπέροχα!','Σαν σταρ!','Φανταστικά!','Ναι, αυτό είναι!'];
 function judge(ok,btn){const q=G.q;
- if(ok){snd('ok');G.combo++;G.best=Math.max(G.best,G.combo);if(btn)btn.classList.add('good');
+ if(ok){G.combo++;G.best=Math.max(G.best,G.combo);if(btn)btn.classList.add('good');
+  const c=G.combo,big=[3,5,7,10].includes(c)||(c>10&&c%5==0);snd(big?'combo':'ok');
+  if(big){const ce=$('#combo');ce.textContent=`Σερί ${c}!`;anim(ce,'cpop')}
   if(q.kind=='steps'&&G.step<q.steps.length-1){G.step++;G.tries=0;$('#vis').innerHTML=q.draw(G.step);$('#stp').innerHTML=q.steps[G.step].p;G.val=['',''];upd();fb('good',`<strong>${pick(PR)}</strong>`);return}
   if(q.kind=='steps')$('#vis').innerHTML=q.draw(6);
   G.lock=true;fb('good',`<strong>${pick(PR)}</strong>${q.expl}`);hit();setTimeout(advance,q.kind=='steps'?2400:1700);return}
@@ -557,7 +578,7 @@ function judge(ok,btn){const q=G.q;
  $('#cont').onclick=()=>{hit();advance()};
 }
 function hit(){const n=document.createElement('span');n.className='note';n.textContent='♪';$('#arena').appendChild(n);setTimeout(()=>n.remove(),650);
- setTimeout(()=>{anim($('#aF'),'hit');$('#hp').style.width=Math.max(0,(1-(G.i+1)/G.total)*100)+'%'},calm?0:500)}
+ setTimeout(()=>{anim($('#aF'),'hit');snd('zap');$('#hp').style.width=Math.max(0,(1-(G.i+1)/G.total)*100)+'%'},calm?0:500)}
 function advance(){if(!G||G.over)return;G.i++;nextQ()}
 function finish(){const s=ST[G.si],t=G.total,m=G.mist;
  const n=m<=Math.max(1,Math.floor(t/8))?3:m<=Math.ceil(t/2.5)?2:1;
@@ -578,6 +599,9 @@ $('#quit').onclick=()=>ask('Θέλεις να σταματήσεις αυτή τ
 $('#nameF').onsubmit=e=>{e.preventDefault();S.name=$('#nameI').value.trim().slice(0,20);save();home()};
 const sb=$('#snd');const sndU=()=>{sb.style.opacity=S.sound?1:.45;sb.setAttribute('aria-pressed',S.sound)};sndU();
 sb.onclick=()=>{S.sound=!S.sound;save();sndU();snd('tick')};
+const mb=$('#mus');const musU=()=>{mb.style.opacity=S.music?1:.45;mb.setAttribute('aria-pressed',!!S.music)};musU();
+mb.onclick=()=>{S.music=!S.music;save();musU();S.music?musStart():musStop()};
+addEventListener('pointerdown',musStart,{once:true});
 function ask(t,yes){$('#mT').textContent=t;$('#modal').hidden=false;$('#mYes').onclick=()=>{$('#modal').hidden=true;yes()};$('#mNo').onclick=()=>$('#modal').hidden=true}
 $('#reset').onclick=()=>ask('Να σβηστούν όλα τα αστέρια και η πρόοδος;',()=>{S.prog={};S.seen={};save();go('home')});
 $('#curr').innerHTML=ST.map((s,i)=>`<tr><td><b>${i+1}. ${s.t}</b></td><td>${s.goal}</td><td>${s.boss?'Μικτές ερωτήσεις σε 3 βαθμίδες':['Μικροί αριθμοί, με εικόνα','Μεγαλύτεροι αριθμοί','Χωρίς βοήθεια εικόνας / πιο απαιτητικά'].join(' · ')}</td></tr>`).join('');
